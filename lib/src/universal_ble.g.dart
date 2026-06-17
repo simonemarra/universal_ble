@@ -1566,6 +1566,34 @@ class UniversalBlePlatformChannel {
     );
   }
 
+  /// Clears the platform GATT services cache for [deviceId].
+  ///
+  /// Android: invokes the hidden `BluetoothGatt.refresh()` method via
+  /// reflection on the active connection's gatt. Throws if the gatt is unknown
+  /// or the reflective call fails (never fails silently).
+  ///
+  /// All other platforms (iOS/macOS/Windows/Linux/Web): no-op, completes
+  /// successfully — there is no client-side GATT cache to clear.
+  Future<void> clearGattCache(String deviceId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.universal_ble.UniversalBlePlatformChannel.clearGattCache$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[deviceId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   Future<void> setNotifiable(
     String deviceId,
     String service,

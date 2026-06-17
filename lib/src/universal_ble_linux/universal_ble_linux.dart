@@ -164,6 +164,11 @@ class UniversalBleLinux extends UniversalBlePlatform {
     updateConnection(deviceId, false);
   }
 
+  /// No-op: BlueZ manages the GATT cache itself; there is no client-side
+  /// cache to clear on Linux.
+  @override
+  Future<void> clearGattCache(String deviceId) async {}
+
   @override
   Future<List<BleService>> discoverServices(
     String deviceId,

@@ -62,6 +62,10 @@ class UniversalBleWeb extends UniversalBlePlatform {
     _getDeviceById(deviceId)?.disconnect();
   }
 
+  /// No-op: Web Bluetooth has no client-side GATT cache to clear.
+  @override
+  Future<void> clearGattCache(String deviceId) async {}
+
   @override
   Future<List<BleService>> discoverServices(
     String deviceId,

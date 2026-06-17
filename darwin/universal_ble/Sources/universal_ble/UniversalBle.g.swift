@@ -1378,6 +1378,15 @@ protocol UniversalBlePlatformChannel {
   func isScanning() throws -> Bool
   func connect(deviceId: String, autoConnect: Bool?) throws
   func disconnect(deviceId: String) throws
+  /// Clears the platform GATT services cache for [deviceId].
+  ///
+  /// Android: invokes the hidden `BluetoothGatt.refresh()` method via
+  /// reflection on the active connection's gatt. Throws if the gatt is unknown
+  /// or the reflective call fails (never fails silently).
+  ///
+  /// All other platforms (iOS/macOS/Windows/Linux/Web): no-op, completes
+  /// successfully — there is no client-side GATT cache to clear.
+  func clearGattCache(deviceId: String) throws
   func setNotifiable(deviceId: String, service: String, characteristic: String, bleInputProperty: BleInputProperty, completion: @escaping (Result<Void, Error>) -> Void)
   func discoverServices(deviceId: String, withDescriptors: Bool, completion: @escaping (Result<[UniversalBleService], Error>) -> Void)
   func readValue(deviceId: String, service: String, characteristic: String, completion: @escaping (Result<FlutterStandardTypedData, Error>) -> Void)
@@ -1548,6 +1557,29 @@ class UniversalBlePlatformChannelSetup {
       }
     } else {
       disconnectChannel.setMessageHandler(nil)
+    }
+    /// Clears the platform GATT services cache for [deviceId].
+    ///
+    /// Android: invokes the hidden `BluetoothGatt.refresh()` method via
+    /// reflection on the active connection's gatt. Throws if the gatt is unknown
+    /// or the reflective call fails (never fails silently).
+    ///
+    /// All other platforms (iOS/macOS/Windows/Linux/Web): no-op, completes
+    /// successfully — there is no client-side GATT cache to clear.
+    let clearGattCacheChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.universal_ble.UniversalBlePlatformChannel.clearGattCache\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      clearGattCacheChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let deviceIdArg = args[0] as! String
+        do {
+          try api.clearGattCache(deviceId: deviceIdArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      clearGattCacheChannel.setMessageHandler(nil)
     }
     let setNotifiableChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.universal_ble.UniversalBlePlatformChannel.setNotifiable\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

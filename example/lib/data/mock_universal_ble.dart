@@ -54,6 +54,9 @@ class MockUniversalBle extends UniversalBlePlatform {
   }
 
   @override
+  Future<void> clearGattCache(String deviceId) async {}
+
+  @override
   Future<List<BleService>> discoverServices(
       String deviceId, bool withDescriptors) async {
     return [_mockService];

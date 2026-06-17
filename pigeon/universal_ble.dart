@@ -336,6 +336,16 @@ abstract class UniversalBlePlatformChannel {
 
   void disconnect(String deviceId);
 
+  /// Clears the platform GATT services cache for [deviceId].
+  ///
+  /// Android: invokes the hidden `BluetoothGatt.refresh()` method via
+  /// reflection on the active connection's gatt. Throws if the gatt is unknown
+  /// or the reflective call fails (never fails silently).
+  ///
+  /// All other platforms (iOS/macOS/Windows/Linux/Web): no-op, completes
+  /// successfully — there is no client-side GATT cache to clear.
+  void clearGattCache(String deviceId);
+
   @async
   void setNotifiable(
     String deviceId,

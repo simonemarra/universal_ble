@@ -249,6 +249,9 @@ private class BleCentralDarwin: NSObject, UniversalBlePlatformChannel, CBCentral
     cleanUpConnection(deviceId: deviceId)
   }
 
+  // No-op: CoreBluetooth has no client-side GATT cache to clear (iOS/macOS).
+  func clearGattCache(deviceId: String) throws {}
+
   func getConnectionState(deviceId: String) throws -> BleConnectionState {
     guard let peripheral = deviceId.findPeripheral(manager: manager) else {
       return .disconnected

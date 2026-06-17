@@ -77,6 +77,10 @@ class UniversalBlePigeonChannel extends UniversalBlePlatform
       _executeWithErrorHandling(() => _channel.disconnect(deviceId));
 
   @override
+  Future<void> clearGattCache(String deviceId) =>
+      _executeWithErrorHandling(() => _channel.clearGattCache(deviceId));
+
+  @override
   Future<List<BleService>> discoverServices(
     String deviceId,
     bool withDescriptors,

@@ -304,6 +304,13 @@ UniversalBlePlugin::Disconnect(const std::string &device_id) {
   return std::nullopt;
 }
 
+// No-op: WinRT manages the GATT cache itself; there is no client-side cache to
+// clear on Windows.
+std::optional<FlutterError>
+UniversalBlePlugin::ClearGattCache(const std::string &device_id) {
+  return std::nullopt;
+}
+
 void UniversalBlePlugin::DiscoverServices(
     const std::string &device_id, bool with_descriptors,
     std::function<void(ErrorOr<flutter::EncodableList> reply)> result) {

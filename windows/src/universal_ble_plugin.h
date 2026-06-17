@@ -244,6 +244,7 @@ private:
   ErrorOr<bool> IsScanning() override;
   std::optional<FlutterError> Connect(const std::string &device_id, const bool *auto_connect) override;
   std::optional<FlutterError> Disconnect(const std::string &device_id) override;
+  std::optional<FlutterError> ClearGattCache(const std::string &device_id) override;
   ErrorOr<bool> HasPermissions(bool with_android_fine_location) override;
   void RequestPermissions(
       bool with_android_fine_location,

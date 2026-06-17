@@ -213,6 +213,30 @@ class UniversalBle {
     }
   }
 
+  /// Clears the platform GATT services cache for [deviceId].
+  ///
+  /// On **Android** this invokes the hidden `BluetoothGatt.refresh()` method
+  /// (via reflection) on the active connection. This is required after a
+  /// firmware/OTA update: Android caches the device's GATT attribute table, so
+  /// without a refresh a reconnect + [discoverServices] returns the *stale*
+  /// services from before the update. Throws [UniversalBleException] /
+  /// [PlatformException] if the device is not connected/known or the reflective
+  /// refresh fails (it never reports false success).
+  ///
+  /// On **iOS/macOS/Windows/Linux/Web** this is a no-op that completes
+  /// successfully — those platforms have no client-side GATT cache to clear.
+  ///
+  /// Recommended timing on Android: call while still connected, then trigger a
+  /// re-[discoverServices] (or disconnect + reconnect) so the fresh attribute
+  /// table is read.
+  static Future<void> clearGattCache(String deviceId, {Duration? timeout}) async {
+    return await _bleCommandQueue.queueCommand(
+      () => _platform.clearGattCache(deviceId),
+      timeout: timeout,
+      deviceId: deviceId,
+    );
+  }
+
   /// Discover services of a device.
   /// Set [withDescriptors] to `true` to discover characteristics with descriptors.
   static Future<List<BleService>> discoverServices(

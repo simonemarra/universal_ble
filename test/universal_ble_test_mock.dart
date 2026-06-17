@@ -22,6 +22,11 @@ abstract class UniversalBlePlatformMock extends UniversalBlePlatform {
   }
 
   @override
+  Future<void> clearGattCache(String deviceId) {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<List<BleService>> discoverServices(
     String deviceId,
     bool withDescriptors,

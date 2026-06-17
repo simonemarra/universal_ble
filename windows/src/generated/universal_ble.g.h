@@ -1040,6 +1040,15 @@ class UniversalBlePlatformChannel {
     const std::string& device_id,
     const bool* auto_connect) = 0;
   virtual std::optional<FlutterError> Disconnect(const std::string& device_id) = 0;
+  // Clears the platform GATT services cache for [deviceId].
+  //
+  // Android: invokes the hidden `BluetoothGatt.refresh()` method via
+  // reflection on the active connection's gatt. Throws if the gatt is unknown
+  // or the reflective call fails (never fails silently).
+  //
+  // All other platforms (iOS/macOS/Windows/Linux/Web): no-op, completes
+  // successfully — there is no client-side GATT cache to clear.
+  virtual std::optional<FlutterError> ClearGattCache(const std::string& device_id) = 0;
   virtual void SetNotifiable(
     const std::string& device_id,
     const std::string& service,

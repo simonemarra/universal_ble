@@ -297,6 +297,29 @@ class UniversalBlePlugin : UniversalBlePlatformChannel, BluetoothGattCallback(),
         }
     }
 
+    override fun clearGattCache(deviceId: String) {
+        // Force-clears the Android GATT services cache by invoking the hidden
+        // `BluetoothGatt.refresh()` method via reflection. Required after an OTA
+        // so the next discoverServices() re-reads the device's attribute table
+        // instead of returning stale, cached services.
+        val gatt = deviceId.toBluetoothGatt()
+        val refreshed: Boolean = try {
+            val refreshMethod = gatt.javaClass.getMethod("refresh")
+            refreshMethod.invoke(gatt) as? Boolean ?: false
+        } catch (e: Exception) {
+            throw createFlutterError(
+                UniversalBleErrorCode.NOT_SUPPORTED,
+                "BluetoothGatt.refresh() is unavailable via reflection: ${e.message}",
+            )
+        }
+        if (!refreshed) {
+            throw createFlutterError(
+                UniversalBleErrorCode.FAILED,
+                "BluetoothGatt.refresh() returned false for deviceId: $deviceId",
+            )
+        }
+    }
+
     override fun getConnectionState(deviceId: String): BleConnectionState {
         try {
             val connectionState = bluetoothManager.getConnectionState(

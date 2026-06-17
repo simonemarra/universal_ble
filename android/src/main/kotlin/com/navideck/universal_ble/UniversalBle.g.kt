@@ -1567,6 +1567,17 @@ interface UniversalBlePlatformChannel {
   fun isScanning(): Boolean
   fun connect(deviceId: String, autoConnect: Boolean?)
   fun disconnect(deviceId: String)
+  /**
+   * Clears the platform GATT services cache for [deviceId].
+   *
+   * Android: invokes the hidden `BluetoothGatt.refresh()` method via
+   * reflection on the active connection's gatt. Throws if the gatt is unknown
+   * or the reflective call fails (never fails silently).
+   *
+   * All other platforms (iOS/macOS/Windows/Linux/Web): no-op, completes
+   * successfully — there is no client-side GATT cache to clear.
+   */
+  fun clearGattCache(deviceId: String)
   fun setNotifiable(deviceId: String, service: String, characteristic: String, bleInputProperty: BleInputProperty, callback: (Result<Unit>) -> Unit)
   fun discoverServices(deviceId: String, withDescriptors: Boolean, callback: (Result<List<UniversalBleService>>) -> Unit)
   fun readValue(deviceId: String, service: String, characteristic: String, callback: (Result<ByteArray>) -> Unit)
@@ -1757,6 +1768,24 @@ interface UniversalBlePlatformChannel {
             val deviceIdArg = args[0] as String
             val wrapped: List<Any?> = try {
               api.disconnect(deviceIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              UniversalBlePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.universal_ble.UniversalBlePlatformChannel.clearGattCache$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val deviceIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.clearGattCache(deviceIdArg)
               listOf(null)
             } catch (exception: Throwable) {
               UniversalBlePigeonUtils.wrapError(exception)
